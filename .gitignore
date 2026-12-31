@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+
+# Original files, database and Power BI tables
+data/

@@ -1,0 +1,12 @@
+rule,level,problems,problems_pct,accepted_pct,result
+Every order appears only once,error,0,0.0,0,passed
+Every order has a customer,error,0,0.0,0,passed
+Every review belongs to an order,error,0,0.0,0,passed
+Review scores are between 1 and 5,error,0,0.0,0,passed
+Every order has a purchase date and a promised date,error,0,0.0,0,passed
+No order is delivered before it is bought,error,0,0.0,0,passed
+Delivered orders have a delivery date,warning,8,0.008,0.1,accepted
+Orders are shipped before they are delivered,warning,20,0.02,0.1,accepted
+Orders are bought before they are shipped,warning,2,0.002,0.5,accepted
+Orders have no more than one review,warning,547,0.55,1,accepted
+Delivered orders have a review,warning,646,0.65,2,accepted

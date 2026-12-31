@@ -1,0 +1,66 @@
+# Quality rules. Each query counts the rows that break the rule.
+#
+# level: error    the pipeline stops if there is even one problem
+# level: warning  known imperfection of real data: accepted up to "tolerance_pct" of
+#                 the rows in "table". Above it, something has changed and the pipeline stops.
+
+rules:
+  - name: Every order appears only once
+    level: error
+    table: orders
+    query: SELECT count(*) - count(DISTINCT order_id) FROM orders
+
+  - name: Every order has a customer
+    level: error
+    table: orders
+    query: SELECT count(*) FROM orders ANTI JOIN customers USING (customer_id)
+
+  - name: Every review belongs to an order
+    level: error
+    table: reviews
+    query: SELECT count(*) FROM reviews ANTI JOIN orders USING (order_id)
+
+  - name: Review scores are between 1 and 5
+    level: error
+    table: reviews
+    query: SELECT count(*) FROM reviews WHERE review_score IS NULL OR review_score NOT BETWEEN 1 AND 5
+
+  - name: Every order has a purchase date and a promised date
+    level: error
+    table: orders
+    query: SELECT count(*) FROM orders WHERE purchase_date IS NULL OR promised_date IS NULL
+
+  - name: No order is delivered before it is bought
+    level: error
+    table: orders
+    query: SELECT count(*) FROM orders WHERE delivered_date < purchase_date
+
+  - name: Delivered orders have a delivery date
+    level: warning
+    tolerance_pct: 0.1
+    table: orders
+    query: SELECT count(*) FROM orders WHERE order_status = 'delivered' AND delivered_date IS NULL
+
+  - name: Orders are shipped before they are delivered
+    level: warning
+    tolerance_pct: 0.1
+    table: orders
+    query: SELECT count(*) FROM orders WHERE shipped_date > delivered_date
+
+  - name: Orders are bought before they are shipped
+    level: warning
+    tolerance_pct: 0.5
+    table: orders
+    query: SELECT count(*) FROM orders WHERE shipped_date < purchase_date
+
+  - name: Orders have no more than one review
+    level: warning
+    tolerance_pct: 1
+    table: orders
+    query: SELECT count(*) FROM (SELECT order_id FROM bronze_order_reviews GROUP BY order_id HAVING count(*) > 1)
+
+  - name: Delivered orders have a review
+    level: warning
+    tolerance_pct: 2
+    table: orders
+    query: SELECT count(*) FROM orders ANTI JOIN reviews USING (order_id) WHERE order_status = 'delivered'
